@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.log
+*.zip
+*.deb
+*.pkg.tar.zst
+*.AppImage
+*.exe
+*.res
+build_deb/
+build_arch_pkg/
+DorukLauncher_Windows_Standalone/
+DorukLauncher_Windows_Setup/
+DorukLauncher.app/
+.pytest_cache/

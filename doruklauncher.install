@@ -1,0 +1,16 @@
+post_install() {
+    echo "==> DorukLauncher kuruldu."
+    echo "==> Eksik kütüphaneler kontrol ediliyor..."
+    python3 -m pip install --quiet minecraft-launcher-lib requests PyQt6 Pillow 2>/dev/null || true
+    which update-desktop-database >/dev/null 2>&1 && update-desktop-database -q /usr/share/applications || true
+    which gtk-update-icon-cache >/dev/null 2>&1 && gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor || true
+}
+
+post_upgrade() {
+    post_install
+}
+
+post_remove() {
+    which update-desktop-database >/dev/null 2>&1 && update-desktop-database -q /usr/share/applications || true
+    which gtk-update-icon-cache >/dev/null 2>&1 && gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor || true
+}
