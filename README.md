@@ -1,4 +1,4 @@
-# DorukLauncher 2.5.1
+# DorukLauncher 2.5.2
 
 Modern, şık ve hem çevrimdışı (cracked) hem de Microsoft hesap destekli Minecraft Mod Başlatıcısı.
 **Windows, Linux (Ubuntu/Debian/Arch/AppImage) ve Apple macOS (M1/M2/M3/M4 & Intel)** tam uyumlu!

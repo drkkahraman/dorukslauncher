@@ -57,6 +57,7 @@ from launcher_core import (
     get_preset_resourcepacks_dir, get_preset_shaderpacks_dir,
     get_installed_loader_version_id, install_preset, launch_game,
     detect_java_paths, get_best_java_for_version, ensure_java_runtime,
+    get_local_java_summary, find_horizon_installation,
     DATA_DIR, MINECRAFT_DIR
 )
 from modrinth_api import (
@@ -403,8 +404,11 @@ class WorkerThread(QThread):
                     preset,
                     lambda p: self.progress_signal.emit(p),
                     lambda s: self.status_signal.emit(s),
-                    java_exe
+                    java_exe,
+                    log_callback=lambda l: self.log_signal.emit(l)
                 )
+            if not installed_ver:
+                raise RuntimeError(f"{preset['name']} sürümü kurulamadı veya bulunamadı.")
 
             # If preset has optifine flag, ensure Sodium + Iris + Zoomify + Fabric API are downloaded
             mods_dir = get_preset_mods_dir(preset["id"]) if preset.get("loader") != "horizon" else None
@@ -811,7 +815,7 @@ class DorukLauncherApp(QMainWindow):
 
         sb_layout.addStretch()
 
-        ver_info = QLabel("DorukLauncher v2.5.1\nModrinth API Entegreli\nLinux • macOS • Windows")
+        ver_info = QLabel("DorukLauncher v2.5.2\nModrinth API Entegreli\nLinux • macOS • Windows")
         ver_info.setStyleSheet("color: #475569; font-size: 11px; line-height: 1.4;")
         sb_layout.addWidget(ver_info)
 
@@ -1062,6 +1066,17 @@ class DorukLauncherApp(QMainWindow):
             item = self.store_results_layout.takeAt(0)
             if item.widget():
                 item.widget().deleteLater()
+
+        if loader == "horizon" and p_type in ("mod", "modpack"):
+            lbl_h = QLabel(
+                "Horizon 26.3 (Rust Native) kendi yerel .hmod modlarını kullanır; "
+                "Modrinth Java modları Fabric / NeoForge / Forge sürümleri içindir.\n"
+                "Horizon için Doku Paketi (Resource Pack) arayabilir veya Java modları için Fabric 26.3 profilini seçebilirsiniz."
+            )
+            lbl_h.setWordWrap(True)
+            lbl_h.setStyleSheet("color: #94a3b8; padding: 20px; line-height: 1.5;")
+            self.store_results_layout.addWidget(lbl_h)
+            return
 
         lbl_loading = QLabel("Modrinth üzerinde aranıyor...")
         lbl_loading.setStyleSheet("color: #38bdf8; font-weight: bold; padding: 20px;")
@@ -2055,11 +2070,18 @@ class DorukLauncherApp(QMainWindow):
         preset_id = self.combo_presets.currentData()
         preset = next((p for p in VERSIONS_PRESETS if p["id"] == preset_id), None)
         if preset:
-            best_java = get_best_java_for_version(preset["mc_version"])
-            self.lbl_preset_info.setText(
-                f"Sürüm: Minecraft {preset['mc_version']}  |  Mod Motoru: {preset['loader'].upper()}  |  "
-                f"Java Uyumu: {os.path.basename(best_java)}"
-            )
+            if preset.get("loader") == "horizon":
+                _root, _bin, _res, is_ready = find_horizon_installation(preset)
+                h_state = "Kurulu ✓" if is_ready else "İlk Başlatmada Otomatik İndirilir"
+                self.lbl_preset_info.setText(
+                    f"Sürüm: Minecraft {preset['mc_version']}  |  Motor: HORIZON (Rust Native)  |  Durum: {h_state}"
+                )
+            else:
+                java_summary = get_local_java_summary(preset["mc_version"])
+                self.lbl_preset_info.setText(
+                    f"Sürüm: Minecraft {preset['mc_version']}  |  Mod Motoru: {preset['loader'].upper()}  |  "
+                    f"Java Uyumu: {java_summary}"
+                )
 
     # --- Content Directories ---
     def get_current_mods_dir(self) -> Path:

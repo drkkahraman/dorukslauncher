@@ -3,7 +3,7 @@ set -e
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd)"
 PKG_NAME="doruklauncher"
-PKG_VER="2.5.1"
+PKG_VER="2.5.2"
 PKG_REL="1"
 ARCH="any"
 PKG_FULLNAME="${PKG_NAME}-${PKG_VER}-${PKG_REL}-${ARCH}.pkg.tar.zst"
@@ -62,7 +62,7 @@ chmod 644 "$PKG_ROOT/usr/share/applications/doruklauncher.desktop"
 cat << 'EOF2' > "$DIR/PKGBUILD"
 # Maintainer: Doruk <doruk@local>
 pkgname=doruklauncher
-pkgver=2.5.1
+pkgver=2.5.2
 pkgrel=1
 pkgdesc="Modern Minecraft Launcher - Fabric, Forge, OptiFine, Modrinth & Auto-Update"
 arch=('any')

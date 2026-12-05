@@ -466,7 +466,7 @@ class DiscordRPCManager:
         try:
             cls._client.update(
                 state="Menüde geziniyor",
-                details="DorukLauncher v2.5.1",
+                details="DorukLauncher v2.5.2",
                 large_image="icon",
                 large_text="DorukLauncher Modern Minecraft",
                 start=time.time()
@@ -569,10 +569,17 @@ class HorizonManager:
     """Manages Horizon's native mods, shaders and local server hosting."""
 
     @staticmethod
-    def get_horizon_path():
-        if (HORIZON_DIR / "horizon-client").exists():
+    def _exe(base: str) -> str:
+        return f"{base}.exe" if sys.platform == "win32" else base
+
+    @classmethod
+    def get_horizon_path(cls):
+        inst_dir = DATA_DIR / "instances" / "horizon_26_3"
+        if (inst_dir / cls._exe("horizon-client")).exists() or (inst_dir / cls._exe("horizon-server")).exists():
+            return inst_dir
+        if (HORIZON_DIR / cls._exe("horizon-client")).exists() or (HORIZON_DIR / cls._exe("horizon-server")).exists():
             return HORIZON_DIR
-        return Path.home() / ".doruklauncher" / "instances" / "horizon_26_3"
+        return inst_dir
 
     @classmethod
     def get_mods_dir(cls):
@@ -589,9 +596,12 @@ class HorizonManager:
     def start_local_server(cls, world_name="ServerWorld", port=25565):
         """Starts horizon-server in the background."""
         h_dir = cls.get_horizon_path()
-        server_bin = h_dir / "horizon-server"
+        server_bin = h_dir / cls._exe("horizon-server")
         if not server_bin.exists():
-            return False, "horizon-server dosyası bulunamadı."
+            return False, (
+                f"{server_bin.name} dosyası bulunamadı. Önce 'Oyna' sekmesinden Horizon 26.3 "
+                "sürümünü bir kez başlatarak Horizon dosyalarının otomatik indirilmesini sağlayın."
+            )
 
         server_folder = h_dir / "local-server"
         server_folder.mkdir(parents=True, exist_ok=True)
@@ -601,7 +611,7 @@ class HorizonManager:
 
         # Launch server process
         cmd_start = [str(server_bin), "--dir", str(server_folder), "start"]
-        proc = subprocess.Popen(cmd_start, cwd=str(h_dir))
+        subprocess.Popen(cmd_start, cwd=str(h_dir))
         return True, f"Horizon Sunucusu Başlatıldı! (Port: {port})"
 
 

@@ -1,6 +1,6 @@
 # Maintainer: Doruk <doruk@local>
 pkgname=doruklauncher
-pkgver=2.5.1
+pkgver=2.5.2
 pkgrel=1
 pkgdesc="Modern Minecraft Launcher - Fabric, Forge, OptiFine, Modrinth & Auto-Update"
 arch=('any')

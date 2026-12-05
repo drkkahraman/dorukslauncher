@@ -3,7 +3,7 @@ set -e
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd)"
 PKG_NAME="doruklauncher"
-PKG_VERSION="2.5.1"
+PKG_VERSION="2.5.2"
 ARCH="all"
 BUILD_DIR="$DIR/build_deb"
 
@@ -21,7 +21,7 @@ mkdir -p "$BUILD_DIR/usr/bin"
 # 1. DEBIAN/control
 cat << 'EOF' > "$BUILD_DIR/DEBIAN/control"
 Package: doruklauncher
-Version: 2.5.1
+Version: 2.5.2
 Section: games
 Priority: optional
 Architecture: all
